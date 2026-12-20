@@ -1,0 +1,13 @@
+{
+  "name": "Sınav Sayacı",
+  "short_name": "Sınav Sayacı",
+  "description": "ÖSYM sınavlarına geri sayım ve Pomodoro çalışma zamanlayıcısı",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#4f4fd0",
+  "theme_color": "#4f4fd0",
+  "icons": [
+    {"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
