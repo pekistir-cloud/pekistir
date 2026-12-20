@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sınav Sayacı</title>
+<meta name="description" content="YKS, KPSS, ALES, MEB-AGS ve tüm ÖSYM sınavlarına canlı geri sayım, Pomodoro çalışma zamanlayıcısı, bildirimler ve dinlendirici odak sesleri.">
+<meta name="theme-color" content="#4f4fd0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#sayac" aria-label="Sınav Sayacı ana sayfa">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/><path d="M16 3a13 13 0 1 1-13 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M11 9h10l-5 7zM11 23h10l-5-7z" fill="currentColor"/></svg>
+      <span>Sınav Sayacı</span>
+    </a>
+    <nav class="dnav" aria-label="Bölümler">
+      <a href="#sinavlar"><i class="fa-solid fa-calendar-days"></i>Sınavlar</a>
+      <a href="#zamanlayici"><i class="fa-solid fa-stopwatch"></i>Zamanlayıcı</a>
+      <a href="#muzik"><i class="fa-solid fa-headphones"></i>Odak sesleri</a>
+      <a href="#takip"><i class="fa-solid fa-heart"></i>Takip et</a>
+    </nav>
+    <div class="tools">
+      <button class="ibtn" type="button" data-panel="notifPanel" aria-expanded="false" aria-controls="notifPanel" title="Bildirimler"><i class="fa-solid fa-bell"></i><span class="dot" id="notifDot" hidden></span></button>
+      <button class="ibtn" type="button" data-panel="themePanel" aria-expanded="false" aria-controls="themePanel" title="Tema"><i class="fa-solid fa-palette"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="panel-drop" id="themePanel" hidden>
+  <div class="wrap pgrid">
+    <div>
+      <h3><i class="fa-solid fa-droplet"></i>Tema rengi</h3>
+      <div class="sw" id="swatches" role="group" aria-label="Tema rengi"></div>
+    </div>
+    <div>
+      <h3><i class="fa-solid fa-circle-half-stroke"></i>Görünüm</h3>
+      <div class="seg" id="modes" role="group" aria-label="Görünüm">
+        <button type="button" data-v="auto"><i class="fa-solid fa-display"></i>Sistem</button>
+        <button type="button" data-v="light"><i class="fa-solid fa-sun"></i>Açık</button>
+        <button type="button" data-v="dark"><i class="fa-solid fa-moon"></i>Koyu</button>
+      </div>
+    </div>
+    <button class="x" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<div class="panel-drop" id="notifPanel" hidden>
+  <div class="wrap pgrid">
+    <div>
+      <h3><i class="fa-solid fa-bell"></i>Bildirimler</h3>
+      <p class="pstat" id="notifStatus"></p>
+      <div class="row">
+        <button class="btn" type="button" id="notifEnable"><i class="fa-solid fa-bell"></i>Bildirimleri aç</button>
+        <button class="btn soft" type="button" id="notifTest"><i class="fa-solid fa-paper-plane"></i>Bildirim gönder</button>
+      </div>
+    </div>
+    <div class="opts">
+      <label class="tog"><input type="checkbox" id="nDaily"><span></span>Her gün hatırlat</label>
+      <label class="time">Saat<input type="time" id="nTime" value="20:00"></label>
+      <label class="tog"><input type="checkbox" id="nPomo"><span></span>Pomodoro bitince bildir</label>
+      <p class="fine">Hatırlatıcılar bu sayfa bir sekmede açıkken çalışır. iPhone'da bildirim için siteyi Paylaş → Ana Ekrana Ekle ile açın.</p>
+    </div>
+    <button class="x" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<main>
+<section class="hero" id="sayac">
+  <svg class="deco" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="117"/><circle cx="200" cy="200" r="72"/></svg>
+  <div class="wrap hgrid">
+    <div class="hmain">
+      <p class="lbl"><i class="fa-solid fa-thumbtack"></i>Hedef sınavın <span id="heroCat"></span></p>
+      <h1 id="heroName">Sınav Sayacı</h1>
+      <p class="when"><i class="fa-regular fa-calendar"></i><span id="heroWhen"></span></p>
+      <div class="cd" id="heroCd"><div><b>0</b><span>gün</span></div><div><b>00</b><span>saat</span></div><div><b>00</b><span>dakika</span></div><div><b>00</b><span>saniye</span></div></div>
+      <div class="bar"><i id="heroBar"></i></div>
+      <p class="prog" id="heroProg"></p>
+    </div>
+    <aside class="hside">
+      <label class="slabel" for="pick">Hedefini değiştir</label>
+      <div class="selwrap"><select id="pick"></select><i class="fa-solid fa-chevron-down"></i></div>
+      <div class="hfacts" id="heroFacts"></div>
+      <div class="hbtns">
+        <button class="btn light" id="heroOpen" type="button"><i class="fa-solid fa-list-check"></i>Takvimi gör</button>
+        <button class="btn ghost" id="heroCopy" type="button"><i class="fa-regular fa-copy"></i>Kopyala</button>
+        <button class="btn ghost" id="heroNotif" type="button"><i class="fa-solid fa-bell"></i>Hatırlat</button>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="sinavlar">
+  <div class="wrap">
+    <div class="head">
+      <div><h2><i class="fa-solid fa-graduation-cap"></i>Yaklaşan sınavlar</h2><p id="srcLine"></p></div>
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <label class="sr" for="q">Sınav ara</label>
+        <input id="q" type="search" placeholder="Sınav ara: MEB-AGS, KPSS, ALES…" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="qClear" aria-label="Aramayı temizle" hidden><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+    <p class="hint" id="searchHint" hidden></p>
+    <div class="grid" id="list"></div>
+    <div class="more"><button class="btn soft" id="moreBtn" type="button" hidden></button></div>
+
+    <form class="add" id="addForm" autocomplete="off">
+      <h3><i class="fa-solid fa-circle-plus"></i>Kendi sınavını ekle</h3>
+      <label class="f-name">Sınav adı<input id="addName" required maxlength="60" placeholder="Ör. Matematik yazılısı"></label>
+      <label>Tarih<input id="addDate" type="date" required></label>
+      <label>Saat<input id="addTime" type="time" value="10:15" required></label>
+      <button class="btn" type="submit"><i class="fa-solid fa-plus"></i>Ekle</button>
+    </form>
+  </div>
+</section>
+
+<section class="alt" id="zamanlayici">
+  <div class="wrap">
+    <div class="head"><div><h2><i class="fa-solid fa-stopwatch"></i>Çalışma zamanlayıcısı</h2><p>Pomodoro ile odaklan, deneme süresini tut, günlük hedefini takip et.</p></div></div>
+    <div class="tgrid">
+      <div class="card tcard">
+        <div class="seg wide" id="tmodes" role="group" aria-label="Zamanlayıcı türü">
+          <button type="button" data-mode="pomo"><i class="fa-solid fa-seedling"></i>Pomodoro</button>
+          <button type="button" data-mode="cd"><i class="fa-solid fa-hourglass-half"></i>Sayaç</button>
+          <button type="button" data-mode="sw"><i class="fa-solid fa-stopwatch"></i>Kronometre</button>
+        </div>
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 240 240" aria-hidden="true"><circle class="trk" cx="120" cy="120" r="110"/><circle class="val" id="ringVal" cx="120" cy="120" r="110"/></svg>
+          <div class="in"><div class="ph" id="phase">Odaklan</div><div class="tm" id="clock" role="timer">25:00</div><div class="dots" id="dots"></div></div>
+        </div>
+        <div class="ctrl">
+          <button class="round" id="reset" type="button" aria-label="Sıfırla" title="Sıfırla"><i class="fa-solid fa-rotate-left"></i></button>
+          <button class="main" id="toggle" type="button" aria-label="Başlat"><i id="toggleIco" class="fa-solid fa-play"></i></button>
+          <button class="round" id="skip" type="button" aria-label="Sonraki faza geç" title="Sonraki faza geç"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+        <div class="presets" id="presets" hidden></div>
+        <div class="mini" id="miniMusic"></div>
+      </div>
+
+      <div class="card stat">
+        <div class="shead"><h3><i class="fa-solid fa-chart-simple"></i>Bugün</h3><span class="streak"><i class="fa-solid fa-fire-flame-curved"></i><b id="streak"></b></span></div>
+        <div class="big" id="today">0 dk</div>
+        <div class="pbar"><i id="goalBar"></i></div>
+        <div class="facts"><span>Hedef <b id="goalTxt"></b></span><span>Toplam <b id="totalTxt"></b></span></div>
+        <h3 class="sub"><i class="fa-regular fa-calendar-check"></i>Son 7 gün</h3>
+        <div class="week" id="week"></div>
+        <details class="sets">
+          <summary><i class="fa-solid fa-sliders"></i>Zamanlayıcı ayarları<i class="fa-solid fa-chevron-down chev"></i></summary>
+          <div class="settings">
+            <label>Odak (dk)<input id="sWork" type="number" inputmode="numeric" min="5" max="120" step="5"></label>
+            <label>Kısa mola (dk)<input id="sShort" type="number" inputmode="numeric" min="1" max="30"></label>
+            <label>Uzun mola (dk)<input id="sLong" type="number" inputmode="numeric" min="5" max="60" step="5"></label>
+            <label>Tur sayısı<input id="sRounds" type="number" inputmode="numeric" min="2" max="8"></label>
+            <label>Günlük hedef (sa)<input id="sGoal" type="number" inputmode="numeric" min="1" max="14"></label>
+          </div>
+        </details>
+        <p class="fine">Çalışma kayıtların yalnızca bu tarayıcıda saklanır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="muzik">
+  <div class="wrap">
+    <div class="head"><div><h2><i class="fa-solid fa-headphones"></i>Odak sesleri</h2><p>Dinlendirici, tamamen telifsiz sesler: dosya indirmeden, tarayıcında anlık üretilir.</p></div></div>
+    <div class="mgrid" id="tracks"></div>
+    <div class="player card" id="player">
+      <div class="now"><span class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i></span><div><small>Şu an</small><strong id="nowName">Bir ses seç</strong></div></div>
+      <button class="main sm" id="mToggle" type="button" aria-label="Oynat"><i class="fa-solid fa-play" id="mIco"></i></button>
+      <label class="vol"><i class="fa-solid fa-volume-low"></i><span class="sr">Ses düzeyi</span><input type="range" id="mVol" min="0" max="100" value="60"></label>
+      <label class="tog"><input type="checkbox" id="mLink"><span></span>Odaklanınca otomatik çal</label>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="takip">
+  <div class="wrap">
+    <div class="head"><div><h2><i class="fa-solid fa-heart"></i>Bizi takip et</h2><p>Sınav duyuruları, motivasyon ve çalışma ipuçları için hesaplarımıza katıl.</p></div></div>
+    <div class="social" id="social"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap fgrid">
+    <div>
+      <p><strong>Bilgi kaynağı.</strong> Sınav tarihleri ÖSYM'nin herkese açık sınav takviminden alınmıştır (<span id="genDate"></span> itibarıyla). Saat belirtilmeyen sınavlar için 10.15 varsayılır; kalan süre Türkiye saatine göre hesaplanır.</p>
+      <p>Bu site ÖSYM ile bağlantılı değildir ve ÖSYM'yi temsil etmez. Kesin bilgi için <a href="https://www.osym.gov.tr/Sayfa/SinavTakvimi" target="_blank" rel="noopener">ÖSYM sınav takvimini</a> kontrol edin.</p>
+    </div>
+    <div>
+      <p><strong>Sınav Sayacı</strong></p>
+      <p>Reklamsız, hesap gerekmez. Verilerin yalnızca kendi tarayıcında kalır.</p>
+      <div class="links" id="footLinks"></div>
+    </div>
+  </div>
+</footer>
+
+<nav class="mnav" aria-label="Hızlı geçiş">
+  <a href="#sayac"><i class="fa-solid fa-hourglass-half"></i>Sayaç</a>
+  <a href="#sinavlar"><i class="fa-solid fa-calendar-days"></i>Sınavlar</a>
+  <a href="#zamanlayici"><i class="fa-solid fa-stopwatch"></i>Çalış</a>
+  <a href="#muzik"><i class="fa-solid fa-headphones"></i>Sesler</a>
+  <a href="#takip"><i class="fa-solid fa-heart"></i>Takip</a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dName"></dialog>
+<script src="app.js"></script>
+</body>
+</html>
